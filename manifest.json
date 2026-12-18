@@ -1,15 +1,15 @@
 {
-  "name": "LifeOS — Control Diario & Finanzas",
+  "name": "LifeOS — Orgánico & Minimalista",
   "short_name": "LifeOS",
-  "description": "App minimalista para controlar tareas, compras, gastos, ahorros y notas.",
+  "description": "Organiza tu día a día, tareas, compras, gastos y pagos a plazos.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0A0A0A",
-  "theme_color": "#0A0A0A",
+  "background_color": "#F6F5F1",
+  "theme_color": "#F6F5F1",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230A0A0A'/%3E%3Ccircle cx='256' cy='256' r='148' fill='none' stroke='%23FFFFFF' stroke-width='26'/%3E%3Cpath d='M256 156v100l68 40' fill='none' stroke='%2310B981' stroke-width='26' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='128' fill='%23F6F5F1'/%3E%3Ccircle cx='256' cy='256' r='160' fill='%236B8E78' opacity='0.18'/%3E%3Ccircle cx='256' cy='256' r='124' fill='none' stroke='%236B8E78' stroke-width='26'/%3E%3Cpath d='M210 262l32 32 68-74' fill='none' stroke='%236B8E78' stroke-width='26' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
