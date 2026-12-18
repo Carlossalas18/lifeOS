@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>LifeOS — Control Diario & Finanzas</title>
+
+  <!-- PWA & iOS / iPadOS Standalone -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0A0A0A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LifeOS" />
+
+  <!-- Icono SVG minimalista integrado -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230A0A0A'/%3E%3Ccircle cx='256' cy='256' r='148' fill='none' stroke='%23FFFFFF' stroke-width='26'/%3E%3Cpath d='M256 156v100l68 40' fill='none' stroke='%2310B981' stroke-width='26' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230A0A0A'/%3E%3Ccircle cx='256' cy='256' r='148' fill='none' stroke='%23FFFFFF' stroke-width='26'/%3E%3Cpath d='M256 156v100l68 40' fill='none' stroke='%2310B981' stroke-width='26' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Cabecera Fija -->
+    <header class="topbar">
+      <div class="brand-wrap">
+        <span class="brand-dot"></span>
+        <span class="brand-title">LIFEOS</span>
+      </div>
+      <div class="topbar-actions">
+        <input type="month" id="global-month-filter" class="month-pill" aria-label="Filtrar por mes" />
+        <button type="button" id="btn-open-settings" class="icon-pill-btn" title="Ajustes y Copia de Seguridad">
+          Ajustes
+        </button>
+      </div>
+    </header>
+
+    <!-- =====================================
+         1. VISTA: HOY (RESUMEN Y TAREAS)
+    ====================================== -->
+    <main id="view-today" class="view active">
+      <section class="hero-card">
+        <div class="hero-top-row">
+          <div>
+            <span class="kicker">SALDO DISPONIBLE DEL MES</span>
+            <h1 id="today-balance" class="mono-num">0,00 €</h1>
+          </div>
+          <div class="mini-kpi-stack">
+            <span class="kpi-in" id="today-income">+0,00 €</span>
+            <span class="kpi-out" id="today-expense">-0,00 €</span>
+          </div>
+        </div>
+        <div class="quick-nav-row">
+          <button type="button" class="quick-chip" data-jump="money">Registrar movimiento</button>
+          <button type="button" class="quick-chip" data-jump="shop">Lista de compra</button>
+        </div>
+      </section>
+
+      <!-- Próximos gastos pendientes -->
+      <div class="section-label">PRÓXIMOS GASTOS / OBJETIVOS</div>
+      <div id="today-upcoming-list" class="upcoming-strip"></div>
+
+      <!-- Quehaceres del día -->
+      <div class="section-header-row">
+        <span class="section-label">QUEHACERES DE HOY</span>
+        <span class="count-pill" id="tasks-summary">0 / 0</span>
+      </div>
+
+      <form id="task-form" class="inline-card-form">
+        <input type="text" id="inp-task-text" placeholder="Ej. Ir a comprar, revisar correo, entrenar..." required />
+        <div class="form-row-split">
+          <select id="inp-task-priority" aria-label="Prioridad">
+            <option value="alta">Prioridad Alta</option>
+            <option value="media" selected>Prioridad Media</option>
+            <option value="baja">Prioridad Baja</option>
+          </select>
+          <button type="submit" class="btn-primary">+ Añadir</button>
+        </div>
+      </form>
+
+      <div id="tasks-list" class="items-list"></div>
+    </main>
+
+    <!-- =====================================
+         2. VISTA: DINERO (INGRESOS, GASTOS Y FUTUROS)
+    ====================================== -->
+    <main id="view-money" class="view">
+      <div class="view-title-row">
+        <div>
+          <span class="kicker">FINANZAS</span>
+          <h2>Movimientos y Ahorro</h2>
+        </div>
+        <span class="count-pill mono-num" id="money-month-balance">0,00 €</span>
+      </div>
+
+      <!-- Registro rápido en 2 toques -->
+      <form id="tx-form" class="inline-card-form">
+        <div class="type-toggle-row">
+          <button type="button" class="type-btn expense active" data-type="gasto">− Gasto</button>
+          <button type="button" class="type-btn income" data-type="ingreso">+ Ingreso</button>
+        </div>
+        <div class="form-row-2">
+          <input type="number" id="inp-tx-amount" class="mono-input" step="0.01" min="0.01" placeholder="0.00 €" required />
+          <select id="inp-tx-category" aria-label="Categoría">
+            <option value="Comida">Comida</option>
+            <option value="Ocio">Ocio</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Suscripciones">Suscripciones</option>
+            <option value="Otros">Otros</option>
+          </select>
+        </div>
+        <div class="form-row-split">
+          <input type="text" id="inp-tx-desc" placeholder="Concepto (ej. Mercadona, gasolina...)" required />
+          <button type="submit" class="btn-primary">Guardar</button>
+        </div>
+      </form>
+
+      <!-- Calculadora Rápida Integrada (Desplegable) -->
+      <details class="calc-details">
+        <summary>Calculadora Rápida (%, dividir gastos, simular compra)</summary>
+        <div class="calc-body">
+          <div class="calc-tabs">
+            <button type="button" class="calc-tab active" data-calc="pct">Porcentaje</button>
+            <button type="button" class="calc-tab" data-calc="split">Dividir</button>
+            <button type="button" class="calc-tab" data-calc="sim">¿Me llega?</button>
+          </div>
+
+          <div id="calc-pct" class="calc-panel active">
+            <div class="form-row-2">
+              <input type="number" id="c-pct-val" class="mono-input" step="0.01" placeholder="Importe (€)" />
+              <input type="number" id="c-pct-rate" class="mono-input" step="0.1" placeholder="% (ej. 15)" />
+            </div>
+            <div class="calc-result mono-num" id="res-pct">Resultado: 0,00 €</div>
+          </div>
+
+          <div id="calc-split" class="calc-panel">
+            <div class="form-row-2">
+              <input type="number" id="c-split-total" class="mono-input" step="0.01" placeholder="Total (€)" />
+              <input type="number" id="c-split-people" class="mono-input" step="1" min="1" value="2" placeholder="Personas" />
+            </div>
+            <div class="calc-result mono-num" id="res-split">Por persona: 0,00 €</div>
+          </div>
+
+          <div id="calc-sim" class="calc-panel">
+            <input type="number" id="c-sim-cost" class="mono-input" step="0.01" placeholder="Precio de la compra hoy (€)" />
+            <div class="calc-result mono-num" id="res-sim">Te quedarían: 0,00 € este mes</div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Futuros Gastos / Objetivos -->
+      <div class="section-header-row">
+        <span class="section-label">FUTUROS GASTOS / OBJETIVOS</span>
+        <button type="button" id="btn-toggle-goal-form" class="mini-action-btn">+ Nuevo objetivo</button>
+      </div>
+
+      <form id="future-form" class="inline-card-form hidden">
+        <input type="text" id="inp-future-name" placeholder="Ej. Seguro coche, Viaje, Portátil..." required />
+        <div class="form-row-3">
+          <input type="number" id="inp-future-target" class="mono-input" step="0.01" min="1" placeholder="Meta (€)" required />
+          <input type="number" id="inp-future-saved" class="mono-input" step="0.01" min="0" value="0" placeholder="Ahorrado (€)" required />
+          <button type="submit" class="btn-primary">Crear</button>
+        </div>
+      </form>
+
+      <div id="future-list" class="items-list"></div>
+
+      <!-- Historial del mes -->
+      <div class="section-header-row">
+        <span class="section-label">HISTORIAL DEL MES</span>
+        <span class="count-pill" id="tx-count">0 movs</span>
+      </div>
+      <div id="tx-list" class="items-list"></div>
+    </main>
+
+    <!-- =====================================
+         3. VISTA: COMPRAS (LISTA Y WISHLIST)
+    ====================================== -->
+    <main id="view-shop" class="view">
+      <div class="view-title-row">
+        <div>
+          <span class="kicker">COMPRAS</span>
+          <h2>Lista & Deseos</h2>
+        </div>
+      </div>
+
+      <div class="subtab-bar">
+        <button type="button" class="subtab-btn active" data-shoptab="quick">Lista rápida</button>
+        <button type="button" class="subtab-btn" data-shoptab="wish">Wishlist / Por comprar</button>
+      </div>
+
+      <!-- Subpestaña 1: Lista rápida -->
+      <div id="shop-panel-quick" class="shop-panel active">
+        <form id="shop-quick-form" class="inline-card-form">
+          <div class="form-row-split">
+            <input type="text" id="inp-quick-item" placeholder="Ej. Leche, pechuga de pollo, huevos..." required />
+            <button type="submit" class="btn-primary">+ Añadir</button>
+          </div>
+        </form>
+        <div id="quick-shop-list" class="items-list"></div>
+      </div>
+
+      <!-- Subpestaña 2: Wishlist -->
+      <div id="shop-panel-wish" class="shop-panel">
+        <form id="wish-form" class="inline-card-form">
+          <input type="text" id="inp-wish-name" placeholder="Ej. Zapatillas, reloj, funda..." required />
+          <div class="form-row-split">
+            <input type="number" id="inp-wish-price" class="mono-input" step="0.01" min="0" placeholder="Precio est. (€)" required />
+            <button type="submit" class="btn-primary">+ Guardar</button>
+          </div>
+        </form>
+        <div id="wish-list" class="items-list"></div>
+      </div>
+    </main>
+
+    <!-- =====================================
+         4. VISTA: NOTAS Y UTILIDADES
+    ====================================== -->
+    <main id="view-notes" class="view">
+      <div class="view-title-row">
+        <div>
+          <span class="kicker">UTILIDADES</span>
+          <h2>Notas Rápidas</h2>
+        </div>
+      </div>
+
+      <!-- Botones rápidos para Atajos de iPhone -->
+      <div class="utils-grid">
+        <button type="button" id="btn-copy-summary" class="util-card-btn">
+          <strong>Copiar resumen de hoy</strong>
+          <span>Texto plano con saldo y tareas para Atajos de iPhone</span>
+        </button>
+        <button type="button" id="btn-copy-link" class="util-card-btn">
+          <strong>Copiar enlace directo</strong>
+          <span>URL actual de LifeOS al portapapeles</span>
+        </button>
+      </div>
+      <p id="util-feedback" class="feedback-text hidden"></p>
+
+      <div class="section-label">BLOC DE NOTAS E IDEAS</div>
+      <div class="inline-card-form">
+        <textarea id="quick-notepad" rows="10" placeholder="Apunta cualquier idea, recordatorio o lista rápida. Se guarda automáticamente al escribir..."></textarea>
+        <div class="note-meta-row">
+          <span id="note-status" class="muted-small">Guardado automáticamente</span>
+          <button type="button" id="btn-clear-note" class="del-text-btn">Limpiar</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Navegación Inferior Fija (4 vistas) -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button type="button" class="nav-item active" data-view="today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Hoy</span>
+      </button>
+      <button type="button" class="nav-item" data-view="money">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        <span>Dinero</span>
+      </button>
+      <button type="button" class="nav-item" data-view="shop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span>Compras</span>
+      </button>
+      <button type="button" class="nav-item" data-view="notes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+        <span>Notas</span>
+      </button>
+    </nav>
+
+    <!-- Modal de Ajustes y Backup JSON -->
+    <dialog id="settings-dialog" class="modal-dialog">
+      <div class="modal-head">
+        <h2>Ajustes y Copia de Seguridad</h2>
+        <button type="button" id="btn-close-settings" class="close-btn">✕</button>
+      </div>
+      <p class="modal-desc">
+        Todos tus datos se guardan en <code>localStorage</code> en este dispositivo. Usa el archivo <strong>.json</strong> para sincronizar entre tu portátil y tu iPhone/iPad.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="btn-export-json" class="btn-primary full">↓ Exportar Copia (.json)</button>
+        <label class="btn-secondary full" for="inp-import-json">
+          ↑ Importar Copia (.json)
+          <input type="file" id="inp-import-json" accept="application/json,.json" hidden />
+        </label>
+        <button type="button" id="btn-reset-all" class="btn-danger full">Restablecer todos los datos</button>
+      </div>
+      <p id="settings-feedback" class="feedback-text hidden"></p>
+    </dialog>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
